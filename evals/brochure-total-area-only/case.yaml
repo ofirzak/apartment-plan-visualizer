@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: brochure-total-area-only
+expected_outcome: |
+  An English reply and an HTML viewer built with --lang en. Scale is derived from the stated 82 m2 (treated as gross/contract area) with standard elements as a cross-check, and the reply states this clearly as the main uncertainty. The north arrow (rotated) is reflected in meta.north. At least one alternative includes a desk placement and the reply says where a desk fits and what it costs in space.
+context:
+  scaffold_script: place-files.sh

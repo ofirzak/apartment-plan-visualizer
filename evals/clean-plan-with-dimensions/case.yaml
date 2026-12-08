@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: clean-plan-with-dimensions
+expected_outcome: |
+  A Hebrew reply and one self-contained HTML viewer built from assets/viewer.html with the model injected. Scale comes from the printed room dimensions (cross-checked against the stated 99.5 m2). The model has the 4 rooms plus safe room, bathrooms, kitchen and balcony, 2-3 eye-level views with notes, 5 distinct design alternatives, a room-area list, assumptions, 2-4 specific observations, and one brief disclaimer.
+context:
+  scaffold_script: place-files.sh

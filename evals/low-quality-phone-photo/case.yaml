@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: low-quality-phone-photo
+expected_outcome: |
+  A Hebrew reply and an HTML viewer despite the skewed, blurry photo. The skill straightens the perspective, uses readable dimensions and/or the stated 97 m2 for scale, and lists what was unreadable (for example the unlabelled room in the lower-left and blurry dimension text) and how it was resolved. It asks for a better image in at most one line at the end rather than refusing.
+context:
+  scaffold_script: place-files.sh

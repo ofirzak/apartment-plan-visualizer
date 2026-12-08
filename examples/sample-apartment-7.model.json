@@ -1,0 +1,1323 @@
+{
+ "meta": {
+  "title": "דירה 7, קומה 4, Building 3",
+  "source": "תכנית מכירה עם מידות חדרים; קנה מידה לפי המידות המודפסות",
+  "ceiling": 2.7,
+  "north": 0,
+  "statedArea": 99.5,
+  "statedAreaType": "gross",
+  "disclaimer": "המחשה מתוך התכנית, לא מדידה ולא חוות דעת מקצועית. יש לאמת מידות מול המפרט הטכני ובעל מקצוע."
+ },
+ "walls": [
+  {
+   "id": "N",
+   "a": [
+    0,
+    0
+   ],
+   "b": [
+    11,
+    0
+   ],
+   "t": 0.25
+  },
+  {
+   "id": "E",
+   "a": [
+    11,
+    0
+   ],
+   "b": [
+    11,
+    8.6
+   ],
+   "t": 0.25
+  },
+  {
+   "id": "S",
+   "a": [
+    11,
+    8.6
+   ],
+   "b": [
+    0,
+    8.6
+   ],
+   "t": 0.25
+  },
+  {
+   "id": "W",
+   "a": [
+    0,
+    8.6
+   ],
+   "b": [
+    0,
+    0
+   ],
+   "t": 0.25
+  },
+  {
+   "id": "row1",
+   "a": [
+    0,
+    3.8
+   ],
+   "b": [
+    6.8,
+    3.8
+   ],
+   "t": 0.1
+  },
+  {
+   "id": "row2",
+   "a": [
+    8.0,
+    3.8
+   ],
+   "b": [
+    8.4,
+    3.8
+   ],
+   "t": 0.1
+  },
+  {
+   "id": "m1",
+   "a": [
+    3.6,
+    0
+   ],
+   "b": [
+    3.6,
+    3.8
+   ],
+   "t": 0.1
+  },
+  {
+   "id": "m2",
+   "a": [
+    6.6,
+    0
+   ],
+   "b": [
+    6.6,
+    3.8
+   ],
+   "t": 0.1
+  },
+  {
+   "id": "bath",
+   "a": [
+    6.6,
+    2.4
+   ],
+   "b": [
+    8.4,
+    2.4
+   ],
+   "t": 0.1
+  },
+  {
+   "id": "mmd_w",
+   "a": [
+    8.4,
+    0
+   ],
+   "b": [
+    8.4,
+    3.8
+   ],
+   "t": 0.3
+  },
+  {
+   "id": "mmd_s",
+   "a": [
+    8.4,
+    3.8
+   ],
+   "b": [
+    11,
+    3.8
+   ],
+   "t": 0.3
+  },
+  {
+   "id": "ent",
+   "a": [
+    9.2,
+    5.4
+   ],
+   "b": [
+    9.2,
+    8.6
+   ],
+   "t": 0.1
+  },
+  {
+   "id": "wc",
+   "a": [
+    9.2,
+    6.0
+   ],
+   "b": [
+    11,
+    6.0
+   ],
+   "t": 0.1
+  }
+ ],
+ "openings": [
+  {
+   "wall": "N",
+   "type": "window",
+   "offset": 1.0,
+   "width": 1.6
+  },
+  {
+   "wall": "N",
+   "type": "window",
+   "offset": 4.4,
+   "width": 1.4
+  },
+  {
+   "wall": "N",
+   "type": "window",
+   "offset": 7.2,
+   "width": 0.6,
+   "sill": 1.5
+  },
+  {
+   "wall": "N",
+   "type": "window",
+   "offset": 9.2,
+   "width": 1.0,
+   "sill": 1.0,
+   "head": 2.0
+  },
+  {
+   "wall": "S",
+   "type": "window",
+   "offset": 2.0,
+   "width": 1.4,
+   "sill": 1.05
+  },
+  {
+   "wall": "S",
+   "type": "slider",
+   "offset": 6.0,
+   "width": 4.0
+  },
+  {
+   "wall": "row1",
+   "type": "door",
+   "offset": 2.6,
+   "width": 0.8,
+   "hinge": "end",
+   "into": [
+    2,
+    2
+   ]
+  },
+  {
+   "wall": "row1",
+   "type": "door",
+   "offset": 5.6,
+   "width": 0.8,
+   "hinge": "end",
+   "into": [
+    5,
+    2
+   ]
+  },
+  {
+   "wall": "bath",
+   "type": "door",
+   "offset": 0.5,
+   "width": 0.7,
+   "hinge": "start",
+   "into": [
+    7.4,
+    1.5
+   ]
+  },
+  {
+   "wall": "mmd_w",
+   "type": "door",
+   "offset": 2.7,
+   "width": 0.8,
+   "hinge": "end",
+   "into": [
+    9.6,
+    2.5
+   ]
+  },
+  {
+   "wall": "E",
+   "type": "entry",
+   "offset": 4.4,
+   "width": 1.0,
+   "hinge": "start",
+   "into": [
+    10,
+    4.9
+   ]
+  },
+  {
+   "wall": "wc",
+   "type": "door",
+   "offset": 0.5,
+   "width": 0.7,
+   "hinge": "start",
+   "into": [
+    10,
+    7.2
+   ]
+  }
+ ],
+ "rooms": [
+  {
+   "id": "master",
+   "name": "חדר שינה הורים",
+   "floor": "main",
+   "poly": [
+    [
+     0.125,
+     0.125
+    ],
+    [
+     3.55,
+     0.125
+    ],
+    [
+     3.55,
+     3.75
+    ],
+    [
+     0.125,
+     3.75
+    ]
+   ]
+  },
+  {
+   "id": "bed2",
+   "name": "חדר 2",
+   "floor": "main",
+   "poly": [
+    [
+     3.65,
+     0.125
+    ],
+    [
+     6.55,
+     0.125
+    ],
+    [
+     6.55,
+     3.75
+    ],
+    [
+     3.65,
+     3.75
+    ]
+   ]
+  },
+  {
+   "id": "bath",
+   "name": "רחצה",
+   "floor": "wet",
+   "poly": [
+    [
+     6.65,
+     0.125
+    ],
+    [
+     8.25,
+     0.125
+    ],
+    [
+     8.25,
+     2.35
+    ],
+    [
+     6.65,
+     2.35
+    ]
+   ]
+  },
+  {
+   "id": "hall",
+   "name": "מבואה",
+   "floor": "main",
+   "poly": [
+    [
+     6.65,
+     2.45
+    ],
+    [
+     8.25,
+     2.45
+    ],
+    [
+     8.25,
+     3.75
+    ],
+    [
+     6.65,
+     3.75
+    ]
+   ]
+  },
+  {
+   "id": "mamad",
+   "name": "ממ\"ד",
+   "floor": "main",
+   "poly": [
+    [
+     8.55,
+     0.125
+    ],
+    [
+     10.875,
+     0.125
+    ],
+    [
+     10.875,
+     3.65
+    ],
+    [
+     8.55,
+     3.65
+    ]
+   ]
+  },
+  {
+   "id": "living",
+   "name": "סלון",
+   "floor": "main",
+   "poly": [
+    [
+     0.125,
+     3.85
+    ],
+    [
+     6.6,
+     3.85
+    ],
+    [
+     6.6,
+     8.475
+    ],
+    [
+     0.125,
+     8.475
+    ]
+   ]
+  },
+  {
+   "id": "kitchen",
+   "name": "מטבח",
+   "floor": "main",
+   "poly": [
+    [
+     6.6,
+     3.85
+    ],
+    [
+     9.15,
+     3.85
+    ],
+    [
+     9.15,
+     8.475
+    ],
+    [
+     6.6,
+     8.475
+    ]
+   ]
+  },
+  {
+   "id": "entry",
+   "name": "כניסה",
+   "floor": "main",
+   "poly": [
+    [
+     9.25,
+     3.95
+    ],
+    [
+     10.875,
+     3.95
+    ],
+    [
+     10.875,
+     5.95
+    ],
+    [
+     9.25,
+     5.95
+    ]
+   ]
+  },
+  {
+   "id": "wc",
+   "name": "שירותים",
+   "floor": "wet",
+   "poly": [
+    [
+     9.25,
+     6.05
+    ],
+    [
+     10.875,
+     6.05
+    ],
+    [
+     10.875,
+     8.475
+    ],
+    [
+     9.25,
+     8.475
+    ]
+   ]
+  },
+  {
+   "id": "balcony",
+   "name": "מרפסת",
+   "floor": "balcony",
+   "poly": [
+    [
+     0.4,
+     8.725
+    ],
+    [
+     6.2,
+     8.725
+    ],
+    [
+     6.2,
+     10.3
+    ],
+    [
+     0.4,
+     10.3
+    ]
+   ],
+   "outdoor": true
+  }
+ ],
+ "railings": [
+  {
+   "a": [
+    0.4,
+    10.3
+   ],
+   "b": [
+    6.2,
+    10.3
+   ]
+  },
+  {
+   "a": [
+    0.4,
+    8.725
+   ],
+   "b": [
+    0.4,
+    10.3
+   ]
+  },
+  {
+   "a": [
+    6.2,
+    8.725
+   ],
+   "b": [
+    6.2,
+    10.3
+   ]
+  }
+ ],
+ "fixtures": [
+  {
+   "type": "counter",
+   "x": 7.9,
+   "z": 8.175,
+   "w": 2.5,
+   "d": 0.6,
+   "rot": 180
+  },
+  {
+   "type": "sink",
+   "x": 7.65,
+   "z": 8.175,
+   "w": 0.5,
+   "d": 0.45,
+   "rot": 180
+  },
+  {
+   "type": "cooktop",
+   "x": 8.6,
+   "z": 8.175,
+   "w": 0.6,
+   "d": 0.5,
+   "rot": 180
+  },
+  {
+   "type": "upperCabinets",
+   "x": 7.9,
+   "z": 8.3,
+   "w": 2.5,
+   "d": 0.35,
+   "rot": 180
+  },
+  {
+   "type": "hood",
+   "x": 8.6,
+   "z": 8.25,
+   "w": 0.6,
+   "d": 0.45,
+   "rot": 180
+  },
+  {
+   "type": "counter",
+   "x": 8.85,
+   "z": 7.1,
+   "w": 1.6,
+   "d": 0.6,
+   "rot": 270
+  },
+  {
+   "type": "fridge",
+   "x": 8.825,
+   "z": 5.95,
+   "w": 0.7,
+   "d": 0.65,
+   "rot": 270
+  },
+  {
+   "type": "toilet",
+   "x": 6.9,
+   "z": 0.45,
+   "w": 0.38,
+   "d": 0.65,
+   "rot": 0
+  },
+  {
+   "type": "vanity",
+   "x": 7.85,
+   "z": 0.35,
+   "w": 0.6,
+   "d": 0.45,
+   "rot": 0
+  },
+  {
+   "type": "shower",
+   "x": 7.8,
+   "z": 1.25,
+   "w": 0.9,
+   "d": 0.8,
+   "rot": 180
+  },
+  {
+   "type": "toilet",
+   "x": 10.65,
+   "z": 8.15,
+   "w": 0.38,
+   "d": 0.65,
+   "rot": 180
+  },
+  {
+   "type": "basin",
+   "x": 9.55,
+   "z": 8.3,
+   "w": 0.45,
+   "d": 0.35,
+   "rot": 180
+  }
+ ],
+ "furniture": [
+  {
+   "type": "tvUnit",
+   "x": 0.35,
+   "z": 6.2,
+   "w": 1.8,
+   "d": 0.4,
+   "rot": 90
+  },
+  {
+   "type": "sofa",
+   "x": 3.2,
+   "z": 6.2,
+   "w": 2.2,
+   "d": 0.9,
+   "rot": 270
+  },
+  {
+   "type": "coffeeTable",
+   "x": 1.9,
+   "z": 6.2,
+   "w": 1.0,
+   "d": 0.55,
+   "rot": 90
+  },
+  {
+   "type": "rug",
+   "x": 1.9,
+   "z": 6.2,
+   "w": 2.4,
+   "d": 1.7,
+   "rot": 90
+  },
+  {
+   "type": "diningTable",
+   "x": 5.4,
+   "z": 5.85,
+   "w": 0.9,
+   "d": 1.8,
+   "rot": 0,
+   "seats": 6
+  },
+  {
+   "type": "plant",
+   "x": 0.45,
+   "z": 4.3,
+   "w": 0.5,
+   "d": 0.5,
+   "rot": 0
+  },
+  {
+   "type": "bed",
+   "x": 1.125,
+   "z": 2.0,
+   "w": 1.6,
+   "d": 2.0,
+   "rot": 90
+  },
+  {
+   "type": "nightstand",
+   "x": 0.35,
+   "z": 0.9,
+   "w": 0.45,
+   "d": 0.4,
+   "rot": 90
+  },
+  {
+   "type": "nightstand",
+   "x": 0.35,
+   "z": 3.1,
+   "w": 0.45,
+   "d": 0.4,
+   "rot": 90
+  },
+  {
+   "type": "wardrobe",
+   "x": 3.25,
+   "z": 1.6,
+   "w": 2.4,
+   "d": 0.6,
+   "rot": 270
+  },
+  {
+   "type": "bed",
+   "x": 4.6,
+   "z": 0.75,
+   "w": 0.9,
+   "d": 1.9,
+   "rot": 90
+  },
+  {
+   "type": "desk",
+   "x": 6.25,
+   "z": 1.8,
+   "w": 1.2,
+   "d": 0.6,
+   "rot": 270
+  },
+  {
+   "type": "chair",
+   "x": 5.75,
+   "z": 1.8,
+   "w": 0.44,
+   "d": 0.44,
+   "rot": 90
+  },
+  {
+   "type": "wardrobe",
+   "x": 4.4,
+   "z": 3.45,
+   "w": 1.5,
+   "d": 0.6,
+   "rot": 180
+  },
+  {
+   "type": "desk",
+   "x": 9.5,
+   "z": 0.425,
+   "w": 1.2,
+   "d": 0.6,
+   "rot": 0
+  },
+  {
+   "type": "chair",
+   "x": 9.5,
+   "z": 1.0,
+   "w": 0.44,
+   "d": 0.44,
+   "rot": 180
+  },
+  {
+   "type": "sofa",
+   "x": 10.45,
+   "z": 2.6,
+   "w": 1.8,
+   "d": 0.85,
+   "rot": 270
+  },
+  {
+   "type": "roundTable",
+   "x": 2.0,
+   "z": 9.5,
+   "w": 0.8,
+   "d": 0.8,
+   "rot": 0
+  },
+  {
+   "type": "chair",
+   "x": 1.4,
+   "z": 9.5,
+   "w": 0.44,
+   "d": 0.44,
+   "rot": 90
+  },
+  {
+   "type": "chair",
+   "x": 2.6,
+   "z": 9.5,
+   "w": 0.44,
+   "d": 0.44,
+   "rot": 270
+  },
+  {
+   "type": "plant",
+   "x": 5.8,
+   "z": 9.1,
+   "w": 0.5,
+   "d": 0.5,
+   "rot": 0
+  }
+ ],
+ "views": [
+  {
+   "name": "נכנסים לדירה",
+   "pos": [
+    10.1,
+    1.6,
+    4.9
+   ],
+   "target": [
+    3.0,
+    1.3,
+    6.5
+   ],
+   "note": "זה מה שרואים כשפותחים את הדלת: המטבח קודם, הסלון מאחוריו."
+  },
+  {
+   "name": "הסלון אל המרפסת",
+   "pos": [
+    5.9,
+    1.6,
+    4.4
+   ],
+   "target": [
+    2.4,
+    1.2,
+    9.6
+   ],
+   "note": "עומק הסלון והאור מחלון ההזזה למרפסת."
+  },
+  {
+   "name": "חדר ההורים",
+   "pos": [
+    3.0,
+    1.6,
+    3.25
+   ],
+   "target": [
+    0.9,
+    1.1,
+    1.6
+   ],
+   "note": "מהדלת: כמה מקום נשאר סביב מיטה זוגית וארון."
+  }
+ ],
+ "alternatives": [
+  {
+   "id": "warm",
+   "name": "מינימליזם חם",
+   "desc": "פרקט אלון בהיר, קירות שמנת, חזיתות מטבח בגוון חול ללא ידיות, משטח קוורץ לבן, ריפוד פשתן בז', מתכת שחורה.",
+   "palette": {
+    "floorMain": {
+     "color": "#d6c3a5",
+     "pattern": "wood",
+     "size": [
+      0.2,
+      1.2
+     ]
+    },
+    "floorWet": {
+     "color": "#d9d4cc",
+     "pattern": "tile",
+     "size": [
+      0.6,
+      0.6
+     ]
+    },
+    "floorBalcony": {
+     "color": "#bdb6aa",
+     "pattern": "concrete",
+     "size": [
+      0.6,
+      0.6
+     ]
+    },
+    "floorPlain": {
+     "color": "#cfcac2",
+     "pattern": "plain"
+    },
+    "wall": "#f4efe6",
+    "kitchenFront": "#e3d8c6",
+    "counter": "#efebe4",
+    "upper": "#ece4d6",
+    "sofa": "#b9a98f",
+    "textile": "#efe9df",
+    "wood": "#a7825c",
+    "metal": "#3b3631",
+    "rug": "#d8ccb8",
+    "accent": "#8c6d4f",
+    "fixture": "#f7f7f5"
+   },
+   "render": "warm minimalism: light oak, linen and boucle, cream walls, sand-colored handleless kitchen, uncluttered surfaces, calm and airy"
+  },
+  {
+   "id": "med",
+   "name": "ים תיכוני",
+   "desc": "ריצוף טרצו בהיר 60x60, קירות לבנים, חזיתות מטבח כחול עמוק, עץ אלון טבעי וראטן, אריחי טרקוטה במרפסת. פינת אוכל עגולה ל-4 וכורסה במקום שולחן ל-6.",
+   "furniture": [
+    {
+     "type": "tvUnit",
+     "x": 0.35,
+     "z": 6.2,
+     "w": 1.8,
+     "d": 0.4,
+     "rot": 90
+    },
+    {
+     "type": "sofa",
+     "x": 3.2,
+     "z": 6.2,
+     "w": 2.2,
+     "d": 0.9,
+     "rot": 270
+    },
+    {
+     "type": "coffeeTable",
+     "x": 1.9,
+     "z": 6.2,
+     "w": 1.0,
+     "d": 0.55,
+     "rot": 90
+    },
+    {
+     "type": "rug",
+     "x": 1.9,
+     "z": 6.2,
+     "w": 2.4,
+     "d": 1.7,
+     "rot": 90
+    },
+    {
+     "type": "bed",
+     "x": 1.125,
+     "z": 2.0,
+     "w": 1.6,
+     "d": 2.0,
+     "rot": 90
+    },
+    {
+     "type": "nightstand",
+     "x": 0.35,
+     "z": 0.9,
+     "w": 0.45,
+     "d": 0.4,
+     "rot": 90
+    },
+    {
+     "type": "nightstand",
+     "x": 0.35,
+     "z": 3.1,
+     "w": 0.45,
+     "d": 0.4,
+     "rot": 90
+    },
+    {
+     "type": "wardrobe",
+     "x": 3.25,
+     "z": 1.6,
+     "w": 2.4,
+     "d": 0.6,
+     "rot": 270
+    },
+    {
+     "type": "bed",
+     "x": 4.6,
+     "z": 0.75,
+     "w": 0.9,
+     "d": 1.9,
+     "rot": 90
+    },
+    {
+     "type": "desk",
+     "x": 6.25,
+     "z": 1.8,
+     "w": 1.2,
+     "d": 0.6,
+     "rot": 270
+    },
+    {
+     "type": "chair",
+     "x": 5.75,
+     "z": 1.8,
+     "w": 0.44,
+     "d": 0.44,
+     "rot": 90
+    },
+    {
+     "type": "wardrobe",
+     "x": 4.4,
+     "z": 3.45,
+     "w": 1.5,
+     "d": 0.6,
+     "rot": 180
+    },
+    {
+     "type": "desk",
+     "x": 9.5,
+     "z": 0.425,
+     "w": 1.2,
+     "d": 0.6,
+     "rot": 0
+    },
+    {
+     "type": "chair",
+     "x": 9.5,
+     "z": 1.0,
+     "w": 0.44,
+     "d": 0.44,
+     "rot": 180
+    },
+    {
+     "type": "sofa",
+     "x": 10.45,
+     "z": 2.6,
+     "w": 1.8,
+     "d": 0.85,
+     "rot": 270
+    },
+    {
+     "type": "roundTable",
+     "x": 2.0,
+     "z": 9.5,
+     "w": 0.8,
+     "d": 0.8,
+     "rot": 0
+    },
+    {
+     "type": "chair",
+     "x": 1.4,
+     "z": 9.5,
+     "w": 0.44,
+     "d": 0.44,
+     "rot": 90
+    },
+    {
+     "type": "chair",
+     "x": 2.6,
+     "z": 9.5,
+     "w": 0.44,
+     "d": 0.44,
+     "rot": 270
+    },
+    {
+     "type": "plant",
+     "x": 5.8,
+     "z": 9.1,
+     "w": 0.5,
+     "d": 0.5,
+     "rot": 0
+    },
+    {
+     "type": "roundTable",
+     "x": 5.4,
+     "z": 6.0,
+     "w": 1.1,
+     "d": 1.1,
+     "rot": 0
+    },
+    {
+     "type": "chair",
+     "x": 5.4,
+     "z": 5.3,
+     "w": 0.44,
+     "d": 0.44,
+     "rot": 0
+    },
+    {
+     "type": "chair",
+     "x": 5.4,
+     "z": 6.7,
+     "w": 0.44,
+     "d": 0.44,
+     "rot": 180
+    },
+    {
+     "type": "chair",
+     "x": 4.7,
+     "z": 6.0,
+     "w": 0.44,
+     "d": 0.44,
+     "rot": 90
+    },
+    {
+     "type": "chair",
+     "x": 6.1,
+     "z": 6.0,
+     "w": 0.44,
+     "d": 0.44,
+     "rot": 270
+    },
+    {
+     "type": "armchair",
+     "x": 0.6,
+     "z": 4.5,
+     "w": 0.8,
+     "d": 0.8,
+     "rot": 90
+    },
+    {
+     "type": "floorLamp",
+     "x": 1.3,
+     "z": 4.1,
+     "w": 0.3,
+     "d": 0.3,
+     "rot": 0
+    }
+   ],
+   "palette": {
+    "floorMain": {
+     "color": "#ebe5da",
+     "pattern": "terrazzo",
+     "size": [
+      0.6,
+      0.6
+     ]
+    },
+    "floorWet": {
+     "color": "#dfe7ea",
+     "pattern": "tile",
+     "size": [
+      0.3,
+      0.3
+     ]
+    },
+    "floorBalcony": {
+     "color": "#c98e6a",
+     "pattern": "tile",
+     "size": [
+      0.3,
+      0.3
+     ]
+    },
+    "floorPlain": {
+     "color": "#cfcac2",
+     "pattern": "plain"
+    },
+    "wall": "#fbfaf6",
+    "kitchenFront": "#2f4e6e",
+    "counter": "#f2efe8",
+    "upper": "#f4f1ea",
+    "sofa": "#d9cdb8",
+    "textile": "#f3ede2",
+    "wood": "#b98a5e",
+    "metal": "#8a7a66",
+    "rug": "#c7b08d",
+    "accent": "#c26a3d",
+    "fixture": "#fdfdfb"
+   },
+   "render": "modern Mediterranean: light terrazzo, white walls, deep blue kitchen, natural oak and rattan, terracotta accents, sun-washed feel"
+  },
+  {
+   "id": "urban",
+   "name": "עירוני תעשייתי",
+   "desc": "בטון מוחלק 120x120, קירות אפור כהה, מטבח שחור מט, משטח בטון אפור, מתכת שחורה, ריפוד עור קוניאק.",
+   "palette": {
+    "floorMain": {
+     "color": "#a9a59e",
+     "pattern": "concrete",
+     "size": [
+      1.2,
+      1.2
+     ]
+    },
+    "floorWet": {
+     "color": "#5d5f60",
+     "pattern": "tile",
+     "size": [
+      0.6,
+      1.2
+     ]
+    },
+    "floorBalcony": {
+     "color": "#8f8b84",
+     "pattern": "concrete",
+     "size": [
+      0.6,
+      0.6
+     ]
+    },
+    "floorPlain": {
+     "color": "#cfcac2",
+     "pattern": "plain"
+    },
+    "wall": "#d7d4cf",
+    "kitchenFront": "#2b2b2b",
+    "counter": "#c9c5bd",
+    "upper": "#3a3a3a",
+    "sofa": "#8a5a3b",
+    "textile": "#d8d2c8",
+    "wood": "#6b4a33",
+    "metal": "#1d1d1d",
+    "rug": "#5a5550",
+    "accent": "#b8732e",
+    "fixture": "#f2f2f2"
+   },
+   "render": "urban industrial loft: polished concrete, deep grey walls, matte black kitchen and steel, cognac leather, warm Edison-style lighting"
+  },
+  {
+   "id": "scandi",
+   "name": "סקנדינבי",
+   "desc": "פרקט אש לבן רחב, קירות לבנים, חזיתות מטבח אפור בהיר, משטח עץ, ריפוד צמר אפור בהיר, עץ ליבנה, אקסנט ירוק מרווה.",
+   "render": "Scandinavian: wide white-washed ash planks, white walls, pale grey kitchen with wooden worktop, light grey wool upholstery, birch wood, sage green accents, very bright",
+   "palette": {
+    "floorMain": {
+     "color": "#e6dccd",
+     "pattern": "wood",
+     "size": [
+      0.25,
+      1.8
+     ]
+    },
+    "floorWet": {
+     "color": "#e9e9e6",
+     "pattern": "tile",
+     "size": [
+      0.3,
+      0.6
+     ]
+    },
+    "floorBalcony": {
+     "color": "#cfcac2",
+     "pattern": "tile",
+     "size": [
+      0.6,
+      0.6
+     ]
+    },
+    "floorPlain": {
+     "color": "#cfcac2",
+     "pattern": "plain"
+    },
+    "wall": "#ffffff",
+    "kitchenFront": "#d5d8d6",
+    "counter": "#c9a77c",
+    "upper": "#e4e6e4",
+    "sofa": "#c3c5c3",
+    "textile": "#f1f0ec",
+    "wood": "#d9b98f",
+    "metal": "#bfc2c4",
+    "rug": "#e3e0d8",
+    "accent": "#8fa48a",
+    "fixture": "#ffffff"
+   }
+  },
+  {
+   "id": "classic",
+   "name": "קלאסי מודרני",
+   "desc": "פרקט אלון בדוגמת אדרה בגוון דבש, קירות גרייג', מטבח שייקר ירוק זית, משטח שיש לבן עם גידים, ריפוד קטיפה כחול נייבי, מתכת פליז.",
+   "render": "modern classic: honey oak herringbone parquet, greige walls, olive green shaker kitchen, white veined marble, navy velvet upholstery, brushed brass, wall mouldings",
+   "palette": {
+    "floorMain": {
+     "color": "#c49a6c",
+     "pattern": "wood",
+     "size": [
+      0.12,
+      0.6
+     ]
+    },
+    "floorWet": {
+     "color": "#ece8e2",
+     "pattern": "tile",
+     "size": [
+      0.6,
+      0.6
+     ]
+    },
+    "floorBalcony": {
+     "color": "#b7aea2",
+     "pattern": "tile",
+     "size": [
+      0.6,
+      0.6
+     ]
+    },
+    "floorPlain": {
+     "color": "#cfcac2",
+     "pattern": "plain"
+    },
+    "wall": "#d9d2c7",
+    "kitchenFront": "#6b7350",
+    "counter": "#f3f1ee",
+    "upper": "#6b7350",
+    "sofa": "#2c3a55",
+    "textile": "#ece4d6",
+    "wood": "#8a5c3a",
+    "metal": "#b8954f",
+    "rug": "#9b2f3a",
+    "accent": "#b8954f",
+    "fixture": "#fbfbf9"
+   }
+  }
+ ],
+ "planImage": {
+  "src": "@plan",
+  "x": -1.714,
+  "z": -2.857,
+  "width": 14.429,
+  "depth": 16.114
+ },
+ "summary": {
+  "observations": [
+   "הסלון והמטבח יחד כ-42 מ\"ר פתוחים: שולחן ל-6 נכנס בין הספה למטבח, אבל הכיסא בקצה השולחן נשאר כ-85 ס\"מ מהדלפק, צפוף כשמישהו מבשל.",
+   "דלת חדר הרחצה נפתחת לכיוון המקלחת בתכנית; כדאי לברר מול הקבלן את כיוון הפתיחה או דלת הזזה.",
+   "המבואה לחדרים ללא חלון, והאור מגיע רק מהסלון: צפויה להיות חשוכה ביום.",
+   "בחדר 2 (2.90 מ') מיטת יחיד ושולחן עבודה נכנסים, אבל לא מיטה זוגית עם מעבר נוח."
+  ],
+  "assumptions": [
+   "קנה מידה לפי מידות החדרים המודפסות; סכום החדרים 85.7 מ\"ר, כ-86% מ-99.5 מ\"ר המוצהרים (שטח ברוטו), בטווח הצפוי.",
+   "גובה תקרה 2.70, אדן חלון 0.90, גובה דלת 2.10; קירות חוץ וממ\"ד 25-30 ס\"מ, מחיצות 10 ס\"מ.",
+   "כיוון צפון לפי החץ בתכנית (מעלה = צפון), כך שהמרפסת פונה דרומה.",
+   "המקרר הוצב בקצה פס המטבח הצמוד לכניסה; התכנית לא מסמנת נישה למקרר."
+  ]
+ }
+}

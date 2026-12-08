@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: compare-two-apartments
+expected_outcome: |
+  Two HTML viewers (one per apartment) using the same design alternatives, and a short Hebrew comparison table with rows that actually differ (net area, balcony, living room width, whether a 6-seat dining table fits, orientation, notable issues). The reply addresses the 6-seat dining requirement for each apartment explicitly and does not tell the user which to buy.
+context:
+  scaffold_script: place-files.sh
