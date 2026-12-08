@@ -92,8 +92,9 @@ direction when the apartment or the user suggests it). Each alternative gets:
 - `desc`: one objective sentence listing materials and colours only (floor, walls, kitchen, upholstery,
   wood and metal), in the user's language. No mood words and no line about who the style suits: the
   user judges fit, the card just states what is there.
-- `render`: the same direction as English keywords for an image model (materials, finishes, light),
-  used by the viewer's "render prompt" button.
+- `render`: the same direction as English keywords for an image model (materials, finishes,
+  colours), used by the viewer's "render prompt" button. Leave lighting out: the prompt states that the
+  windows are the only light source, so words like "Edison bulbs" or "warm lamp light" contradict it.
 
 Furniture must fit with realistic clearances: about 0.80 m for walkways, 0.60 m on the access side of a
 bed, around 0.90 m behind dining chairs, door swings kept free. If something a buyer would expect does

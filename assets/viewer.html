@@ -610,7 +610,7 @@ $('bCopyPrompt').onclick = async () => {
 
 const NOUN = { sofa: 'sofa', armchair: 'armchair', coffeeTable: 'coffee table', diningTable: 'dining table', roundTable: 'round table',
   chair: 'chair', tvUnit: 'low TV unit with a wall-mounted TV', sideboard: 'sideboard', rug: 'rug', bed: 'bed', nightstand: 'nightstand',
-  wardrobe: 'full-height wardrobe', desk: 'desk', shelves: 'open shelving', plant: 'potted plant', floorLamp: 'floor lamp',
+  wardrobe: 'full-height wardrobe', desk: 'desk', shelves: 'open shelving', plant: 'potted plant', floorLamp: 'floor lamp (switched off)',
   counter: 'kitchen base cabinets with countertop', upperCabinets: 'upper kitchen cabinets', sink: 'kitchen sink', cooktop: 'cooktop',
   hood: 'range hood', fridge: 'refrigerator', toilet: 'toilet', vanity: 'vanity with mirror', basin: 'washbasin', bathtub: 'bathtub',
   shower: 'glass shower', washer: 'washing machine', dryingRack: 'drying rack', box: 'cabinet' };
@@ -624,6 +624,24 @@ function floorPhrase(spec) {
 function bearing(dx, dz) {
   const deg = ((THREE.MathUtils.radToDeg(Math.atan2(dx, -dz)) - (D.meta?.north ?? 0)) % 360 + 360) % 360;
   return ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'][Math.round(deg / 45) % 8];
+}
+// outward compass direction of every window / glass door that opens from the given room
+function roomWindows(room) {
+  if (!room) return [];
+  const out = new Set();
+  for (const o of D.openings) {
+    if (o.type !== 'window' && o.type !== 'slider') continue;
+    const w = D.walls.find(x => x.id === o.wall); if (!w) continue;
+    const dx = w.b[0] - w.a[0], dz = w.b[1] - w.a[1], L = Math.hypot(dx, dz), ux = dx / L, uz = dz / L;
+    const s = o.offset + o.width / 2, mx = w.a[0] + ux * s, mz = w.a[1] + uz * s, k = w.t / 2 + 0.15;
+    for (const sg of [1, -1]) {
+      const nx = -uz * sg, nz = ux * sg;   // candidate normal pointing into the room
+      if (inPoly(mx + nx * k, mz + nz * k, room.poly)) {
+        out.add(`${o.type === 'slider' ? 'glass door' : 'window'} facing ${bearing(-nx, -nz)}`); break;
+      }
+    }
+  }
+  return [...out];
 }
 function visibleItems() {
   const frustum = new THREE.Frustum().setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
@@ -648,6 +666,7 @@ function buildPrompt() {
   const dir = new THREE.Vector3(); camera.getWorldDirection(dir);
   const room = D.rooms.find(r => inPoly(camera.position.x, camera.position.z, r.poly));
   const { list: items, types } = visibleItems();
+  const wins = eye ? roomWindows(room) : [];
   const has = (...k) => k.some(t => types.has(t));
   const style = a.render || `${a.name}${a.desc ? ': ' + a.desc : ''}`;
   const roomFloor = room ? pal[floorKey[room.floor] || 'floorMain'] : pal.floorMain;
@@ -668,9 +687,9 @@ function buildPrompt() {
     `MATERIALS AND COLORS (hex values are targets, interpret them as real materials): ${mat}`,
     items.length ? `FURNITURE IN VIEW (replace the simple placeholder blocks with real, well-designed pieces of the same size): ${items.join(', ')}.` : '',
     ``,
-    `LIGHT: natural daylight through the existing windows${eye ? `, camera facing ${bearing(dir.x, dir.z)}` : ''}; soft realistic shadows, balanced exposure, slight warm interior bounce light.`,
+    `LIGHT (strict): the existing windows and glass doors are the ONLY light source. All light is natural daylight entering through them${wins.length ? ` (in this room: ${wins.join(', ')})` : ''}${eye ? `; the camera faces ${bearing(dir.x, dir.z)}` : ''}. No artificial lighting of any kind: no ceiling lights, pendants, spotlights, lamps, LED strips, candles or glowing screens; every light fixture and lamp is switched off. Do not add windows, skylights or light openings that are not in the image. Light falls off naturally with distance from the openings, so areas far from them are dimmer; shadows are cast away from the windows; only soft daylight bounce from walls and floor.`,
     eye ? `CAMERA: eye level 1.6 m, ${Math.round(camera.fov)}° vertical field of view, straight verticals, like a real-estate interior photo.`
-        : `CAMERA: keep the same elevated viewpoint; walls are cut open at the top so the interior is visible, like a 3D floor plan presentation.`,
+        : `CAMERA: keep the same elevated viewpoint; walls are cut open at the top so the interior is visible, like a 3D floor plan presentation. Even so, light the rooms only through their windows and glass doors, not from above.`,
     `QUALITY: high detail, realistic textures and reflections, styled but lived-in, no people, no text, no watermarks, no labels.`,
   ];
   return lines.filter((l, i, arr) => l !== '' || (arr[i - 1] !== '' && i > 0)).join('\n').trim();

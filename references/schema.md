@@ -205,8 +205,9 @@ fridge 0.7×0.7; toilet 0.38×0.65; vanity 0.8×0.5; shower 0.9×0.9; bath 1.7×
 - All 11 string keys should be present; a missing one leaves items of that key at the default grey.
 - `desc`: one objective sentence on materials and colours only, shown on the card. No mood words and
   no "suits whom" line.
-- `render` (optional, English): style keywords used by the "render prompt" button. Without it the
-  prompt falls back to `name` and `desc`.
+- `render` (optional, English): style keywords used by the "render prompt" button: materials, finishes
+  and colours, no lighting (the prompt makes the windows the only light source). Without it the prompt
+  falls back to `name` and `desc`.
 - The swatches on each card show floorMain, wall, kitchenFront, sofa, wood, accent: make those six
   distinct across alternatives so the cards read differently at a glance.
 - The first alternative is applied on load.
@@ -247,7 +248,9 @@ toggle is hidden.
   opens the image in a window for right-click "Copy image", with a download button; it never downloads
   on its own, and "render prompt" copies an English render
   prompt built from the camera (room, area, ceiling, facing direction from `meta.north`), the selected
-  alternative (`render`, palette hex values, floor pattern of the room) and the items in view. If the
+  alternative (`render`, palette hex values, floor pattern of the room) and the items in view. Its light
+  section is strict: the windows and glass doors are the only light source (it names which way the
+  room's openings face), every lamp is off, and no openings may be added. If the
   clipboard is blocked the prompt opens in a box for manual copy.
 - Render album (panel section): the user adds realistic renders by pasting (Ctrl/Cmd+V), dropping, or
   picking image files. Each is stored as a JPEG (max 1600 px) with the camera pose, view name and
