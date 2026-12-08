@@ -101,8 +101,21 @@
   .albumBar button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 11px;font-size:12px;cursor:pointer;font-family:inherit;color:var(--ink)}
   .albumBar button:hover{border-color:var(--ink)}
   #albumGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
-  #albumGrid button{padding:0;border:1px solid var(--line);border-radius:8px;overflow:hidden;cursor:pointer;aspect-ratio:4/3;background:#eee}
-  #albumGrid img{width:100%;height:100%;object-fit:cover;display:block}
+  #albumGrid button{padding:0;border:1px solid var(--line);border-radius:8px;overflow:hidden;cursor:pointer;background:#fff;display:flex;flex-direction:column;font-family:inherit;color:var(--ink)}
+  #albumGrid img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;background:#eee}
+  #albumGrid span{font-size:11px;padding:3px 5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:100%;text-align:start}
+  #lb .name{width:min(420px,90%);border:1px solid rgba(255,255,255,.5);background:rgba(255,255,255,.12);color:#fff;border-radius:8px;padding:7px 10px;font:inherit;font-size:14px;text-align:center}
+  #lb .name::placeholder{color:rgba(255,255,255,.6)}
+  #saveAs{position:fixed;inset:0;background:rgba(20,18,16,.45);display:none;align-items:center;justify-content:center;z-index:40}
+  #saveAs.on{display:flex}
+  #saveAs form{background:#fff;border-radius:14px;padding:16px;width:min(420px,92%);display:flex;flex-direction:column;gap:10px;box-shadow:0 10px 40px rgba(0,0,0,.25)}
+  #saveAs label{font-size:13px;color:var(--mute)}
+  #saveAs .f{display:flex;align-items:center;gap:6px;direction:ltr}
+  #saveAs input{flex:1;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:inherit;font-size:14px;direction:auto}
+  #saveAs .ext{font-size:13px;color:var(--mute)}
+  #saveAs .btns{display:flex;gap:8px;justify-content:flex-end}
+  #saveAs button{border:1px solid var(--ink);background:#fff;color:var(--ink);border-radius:8px;padding:6px 14px;cursor:pointer;font-family:inherit}
+  #saveAs button[type=submit]{background:var(--ink);color:#fff}
   #albumDrop.over{outline:2px dashed var(--acc);outline-offset:4px;border-radius:10px}
   #lb{position:fixed;inset:0;background:rgba(20,18,16,.82);display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:20px;z-index:30}
   #lb.on{display:flex}
@@ -132,16 +145,18 @@
 </script>
 </head>
 <body>
-<div id="lb"><img id="lbImg" alt=""><div class="cap" id="lbCap"></div><div class="btns">
+<div id="lb"><img id="lbImg" alt=""><input class="name" id="lbName" maxlength="80"><div class="cap" id="lbCap"></div><div class="btns">
   <button id="lbGo" class="pri"></button><button id="lbCopy"></button><button id="lbDl"></button><button id="lbDel" class="del"></button><button id="lbClose"></button>
 </div></div>
+<div id="saveAs"><form id="saForm"><label id="saLabel" for="saInput"></label><div class="f"><input id="saInput" maxlength="120" required><span class="ext" id="saExt"></span></div>
+  <div class="btns"><button type="button" id="saCancel"></button><button type="submit" id="saOk"></button></div></form></div>
 <div id="app">
   <div id="stage">
     <div id="labels"></div>
     <div id="compass"><div>N&#8593;</div></div>
     <div id="tools">
       <button id="bCopyImg" title="העתקת המבט הנוכחי כתמונה">&#128247; העתקת המבט</button>
-      <button id="bCopyPrompt" title="פרומפט באנגלית ל-Gemini, להדבקה יחד עם התמונה">&#10024; פרומפט ל-Gemini</button>
+      <button id="bCopyPrompt" title="פרומפט באנגלית למודל תמונה, להדבקה יחד עם התמונה">&#10024; פרומפט להדמיה</button>
     </div>
     <div id="toast"></div>
     <div id="imgBox"><div class="row"><span id="ibMsg">הדפדפן חסם העתקה אוטומטית. לחיצה ימנית על התמונה ← "העתקת תמונה" (בטלפון: לחיצה ארוכה).</span><span class="btns"><button id="ibDl">הורדה</button><button id="ibClose" class="pri">סגירה</button></span></div><img id="ibImg" alt=""></div>
@@ -459,6 +474,8 @@ function applyAlt(i) {
 /* ---------- camera + views ---------- */
 let tween = null;
 function goTo(pos, target, ms = 900) {
+  // drop leftover damping momentum from a manual drag, or it keeps rotating the camera after arrival
+  const damp = controls.enableDamping; controls.enableDamping = false; controls.update(); controls.enableDamping = damp;
   const p0 = camera.position.clone(), t0 = controls.target.clone(), p1 = new THREE.Vector3(...pos), t1 = new THREE.Vector3(...target), st = performance.now();
   tween = (now) => { const k = Math.min(1, (now - st) / ms), e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
     camera.position.lerpVectors(p0, p1, e); controls.target.lerpVectors(t0, t1, e); if (k >= 1) tween = null; };
@@ -516,13 +533,29 @@ renderer.domElement.addEventListener('dblclick', ev => {
 
 /* ---------- copy view / render prompt ---------- */
 const T = {
-  imgOk: 'התמונה הועתקה. מדביקים ב-Gemini יחד עם הפרומפט.',
+  imgOk: 'התמונה הועתקה. מדביקים במודל התמונה יחד עם הפרומפט.',
   imgManual: 'העתקה אוטומטית נחסמה, אפשר להעתיק מהחלון.',
-  promptOk: 'הפרומפט (באנגלית) הועתק. מדביקים ב-Gemini יחד עם התמונה.',
+  promptOk: 'הפרומפט (באנגלית) הועתק. מדביקים במודל התמונה יחד עם התמונה.',
 };
 function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast._h); toast._h = setTimeout(() => t.classList.remove('on'), 2600); }
 function snapshotBlob() {
   return new Promise(res => { renderer.render(scene, camera); renderer.domElement.toBlob(b => res(b), 'image/png'); });
+}
+// ask for a file name (prefilled), then download; resolves false if cancelled
+const SA = document.documentElement.lang === 'en'
+  ? { label: 'File name', ok: 'Download', cancel: 'Cancel' } : { label: 'שם הקובץ', ok: 'הורדה', cancel: 'ביטול' };
+const cleanName = n => (n || '').replace(/[\\/:*?"<>|#%&{}$!'@`=+]+/g, ' ').replace(/\s+/g, ' ').trim();
+function saveAs(blob, defaultName, ext) {
+  return new Promise(resolve => {
+    $('saLabel').textContent = SA.label; $('saOk').textContent = SA.ok; $('saCancel').textContent = SA.cancel;
+    $('saExt').textContent = '.' + ext; $('saInput').value = cleanName(defaultName) || 'apartment';
+    $('saveAs').classList.add('on'); setTimeout(() => { $('saInput').focus(); $('saInput').select(); }, 30);
+    const done = ok => { $('saveAs').classList.remove('on'); $('saForm').onsubmit = $('saCancel').onclick = null;
+      if (ok) download(blob, (cleanName($('saInput').value) || 'apartment') + '.' + ext); resolve(ok); };
+    $('saForm').onsubmit = e => { e.preventDefault(); done(true); };
+    $('saCancel').onclick = () => done(false);
+    $('saveAs').onkeydown = e => { if (e.key === 'Escape') { e.stopPropagation(); done(false); } };
+  });
 }
 function download(blob, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
 // Copy the view to the clipboard. Order: async Clipboard API (promise form, needed by Safari),
@@ -541,7 +574,7 @@ $('bCopyImg').onclick = async () => {
   $('ibImg').src = lastShot; $('imgBox').classList.add('on'); toast(T.imgManual);
 };
 $('ibClose').onclick = () => $('imgBox').classList.remove('on');
-$('ibDl').onclick = async () => { download(await snapshotBlob(), (D.meta?.title || 'apartment').replace(/[^\p{L}\p{N} _-]/gu, '') + ' view.png'); };
+$('ibDl').onclick = async () => { saveAs(await snapshotBlob(), `${D.meta?.title || 'apartment'} ${curViewName || ''}`, 'png'); };
 async function copyText(txt) {
   try { await navigator.clipboard.writeText(txt); return true; } catch (e) {}
   const ta = document.createElement('textarea'); ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.append(ta); ta.select();
@@ -627,17 +660,19 @@ window.__buildPrompt = buildPrompt;
 const EN = document.documentElement.lang === 'en';
 const A = EN ? {
   title: n => `Render album${n ? ` (${n})` : ''}`, add: '+ Add render', save: 'Save file with album',
-  hint: 'Copy an image in Gemini and paste it here (Ctrl/Cmd+V), drag it in, or use "Add render". It is saved with the current view and style.',
+  hint: 'Copy a realistic render and paste it here (Ctrl/Cmd+V), drag it in, or use "Add render". It is saved with the current view and style.',
   empty: 'No renders yet.', added: 'Render added to the album.', saved: 'A copy of the file with the album was downloaded. Use it from now on.',
   stored: 'Saved in this browser. To keep it in the file, use "Save file with album".', noStore: 'Could not save in this browser; use "Save file with album" before closing.',
   go: 'Go to this view', copy: 'Copy', dl: 'Download', del: 'Delete', delSure: 'Delete? Click again', close: 'Close', copied: 'Image copied.',
-  free: 'Free view', notImg: 'That is not an image.' } : {
+  free: 'Free view', notImg: 'That is not an image.', name: 'Name this render', back: 'Back at the view and style this render was made from.' } : {
   title: n => `אלבום הדמיות${n ? ` (${n})` : ''}`, add: '+ הוספת הדמיה', save: 'שמירת קובץ עם האלבום',
-  hint: 'מעתיקים תמונה ב-Gemini ומדביקים כאן (Ctrl/Cmd+V), גוררים לכאן, או "הוספת הדמיה". התמונה נשמרת עם המבט והסגנון הנוכחיים.',
+  hint: 'מעתיקים הדמיה ומדביקים כאן (Ctrl/Cmd+V), גוררים לכאן, או "הוספת הדמיה". התמונה נשמרת עם המבט והסגנון הנוכחיים.',
   empty: 'עדיין אין הדמיות.', added: 'ההדמיה נוספה לאלבום.', saved: 'ירד עותק של הקובץ עם האלבום. מעכשיו עובדים איתו.',
   stored: 'נשמר בדפדפן הזה. כדי שיישמר בקובץ: "שמירת קובץ עם האלבום".', noStore: 'לא ניתן לשמור בדפדפן; לשמור קובץ עם האלבום לפני סגירה.',
   go: 'מעבר למבט הזה', copy: 'העתקה', dl: 'הורדה', del: 'מחיקה', delSure: 'למחוק? לחיצה נוספת', close: 'סגירה', copied: 'התמונה הועתקה.',
-  free: 'מבט חופשי', notImg: 'זה לא קובץ תמונה.' };
+  free: 'מבט חופשי', notImg: 'זה לא קובץ תמונה.', name: 'שם להדמיה', back: 'חזרנו למבט ולסגנון שמהם נוצרה ההדמיה.' };
+$('lbName').placeholder = A.name;
+const shotName = it => it.name || `${it.view || A.free} · ${it.altName || ''}`;
 $('bAlbumAdd').textContent = A.add; $('bAlbumSave').textContent = A.save; $('albumHint').textContent = A.hint;
 $('lbGo').textContent = A.go; $('lbCopy').textContent = A.copy; $('lbDl').textContent = A.dl; $('lbDel').textContent = A.del; $('lbClose').textContent = A.close;
 
@@ -666,8 +701,9 @@ function renderAlbum() {
   $('albumTitle').textContent = A.title(album.length);
   const g = $('albumGrid'); g.innerHTML = '';
   if (!album.length) { g.innerHTML = `<div class="note" style="grid-column:1/-1">${A.empty}</div>`; return; }
-  album.forEach((it, i) => { const b = document.createElement('button'); b.title = `${it.view || A.free} · ${it.altName || ''}`;
-    const im = new Image(); im.src = it.src; im.alt = b.title; b.append(im); b.onclick = () => openLb(i); g.append(b); });
+  album.forEach((it, i) => { const b = document.createElement('button'); b.title = shotName(it);
+    const im = new Image(); im.src = it.src; im.alt = b.title; const cap = document.createElement('span'); cap.textContent = shotName(it);
+    b.append(im, cap); b.onclick = () => openLb(i); g.append(b); });
 }
 async function toJpeg(blob) {
   const bm = await createImageBitmap(blob), k = Math.min(1, 1600 / Math.max(bm.width, bm.height));
@@ -700,27 +736,30 @@ for (const el of [$('albumDrop'), stage]) {
 $('bAlbumSave').onclick = () => {
   const json = JSON.stringify(album).replace(/</g, '\\u003c');
   const html = window.__pristine.replace(/(<script type="application\/json" id="album-data">)[\s\S]*?(<\/script>)/, (m, a, b) => a + json + b);
-  download(new Blob([html], { type: 'text/html' }), (D.meta?.title || 'apartment').replace(/[^\p{L}\p{N} _-]/gu, '').trim() + ' album.html');
-  toast(A.saved);
+  saveAs(new Blob([html], { type: 'text/html' }), `${D.meta?.title || 'apartment'} album`, 'html').then(ok => ok && toast(A.saved));
 };
 let lbIdx = -1;
 function openLb(i) {
-  lbIdx = i; const it = album[i]; $('lbImg').src = it.src;
+  lbIdx = i; const it = album[i]; $('lbImg').src = it.src; $('lbName').value = it.name || '';
   $('lbCap').textContent = `${it.view || A.free} · ${it.altName || ''} · ${new Date(it.date).toLocaleDateString(EN ? 'en-GB' : 'he-IL')}`;
   $('lbDel').classList.remove('armed'); $('lbDel').textContent = A.del; $('lb').classList.add('on');
 }
 const closeLb = () => $('lb').classList.remove('on');
+$('lbName').onchange = async () => { const it = album[lbIdx]; if (!it) return; it.name = $('lbName').value.trim();
+  renderAlbum(); try { await storeAlbum(); } catch (e) {} };
+$('lbName').onkeydown = e => { if (e.key === 'Enter') e.target.blur(); };
 $('lbClose').onclick = closeLb;
 $('lb').onclick = e => { if (e.target.id === 'lb') closeLb(); };
-document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLb(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('saveAs').classList.contains('on')) closeLb(); });
 $('lbGo').onclick = () => { const it = album[lbIdx]; closeLb();
   if (D.alternatives[it.alt]) applyAlt(it.alt);
   const chip = [...document.querySelectorAll('#views .chip')].find(c => c.textContent === it.view) || null;
-  setView({ name: it.view, pos: it.pos, target: it.target, note: '' }, chip); };
+  setView({ name: it.view, pos: it.pos, target: it.target, note: shotName(it) }, chip); toast(A.back); };
 $('lbCopy').onclick = async () => { try { const b = await (await fetch(album[lbIdx].src)).blob();
   const png = await new Promise(r => { const im = new Image(); im.onload = () => { const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; c.getContext('2d').drawImage(im, 0, 0); c.toBlob(r, 'image/png'); }; im.src = URL.createObjectURL(b); });
   await navigator.clipboard.write([new ClipboardItem({ 'image/png': png })]); toast(A.copied); } catch (e) { toast(T.imgManual); } };
-$('lbDl').onclick = async () => { const it = album[lbIdx]; download(await (await fetch(it.src)).blob(), `${it.view || 'render'} ${it.altName || ''}.jpg`.trim()); };
+$('lbDl').onclick = async () => { const it = album[lbIdx]; if ($('lbName').value.trim() !== (it.name || '')) $('lbName').onchange();
+  saveAs(await (await fetch(it.src)).blob(), shotName(it).replace(/ · /g, ' - '), 'jpg'); };
 $('lbDel').onclick = async () => {
   const b = $('lbDel'); if (!b.classList.contains('armed')) { b.classList.add('armed'); b.textContent = A.delSure; return; }
   deleted.add(album[lbIdx].id); album.splice(lbIdx, 1); closeLb(); renderAlbum(); try { await storeAlbum(); } catch (e) {}
@@ -740,7 +779,7 @@ renderer.setAnimationLoop(now => {
   for (const r of D.rooms) r._label.visible = showLabels;
   renderer.render(scene, camera); labelR.render(scene, camera);
 });
-window.__viewer = { setView, applyAlt, views: allViews, camera, controls };
+window.__viewer = { setView, applyAlt, views: allViews, camera, controls, album: () => album };
 </script>
 <script>/* runs before the module above: keeps the untouched page so "save with album" can rewrite it */
 window.__pristine = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;</script>

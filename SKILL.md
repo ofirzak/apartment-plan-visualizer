@@ -93,7 +93,7 @@ direction when the apartment or the user suggests it). Each alternative gets:
   wood and metal), in the user's language. No mood words and no line about who the style suits: the
   user judges fit, the card just states what is there.
 - `render`: the same direction as English keywords for an image model (materials, finishes, light),
-  used by the viewer's "Gemini prompt" button.
+  used by the viewer's "render prompt" button.
 
 Furniture must fit with realistic clearances: about 0.80 m for walkways, 0.60 m on the access side of a
 bed, around 0.90 m behind dining chairs, door swings kept free. If something a buyer would expect does
@@ -117,11 +117,11 @@ python <skill-dir>/scripts/build_viewer.py model.json -o <name>.html \
 ### 7. Deliver
 Deliver the HTML file (as a published page if your environment supports that, otherwise as a file).
 The viewer loads three.js from a CDN, so it needs internet to open. It has two buttons over the 3D
-view: "copy view" (the current view as an image) and "Gemini prompt" (an English prompt built from the
+view: "copy view" (the current view as an image) and "render prompt" (an English prompt built from the
 current view, the selected alternative's `render` keywords and palette, and the furniture in view).
-The panel also has a render album: the user pastes or drops the Gemini result back into the viewer,
+The panel also has a render album: the user pastes or drops the realistic render back into the viewer,
 it is kept with the view and style it came from, and "save file with album" downloads a copy of the HTML
-with the album inside. Mention in one line that pasting the image and prompt into Gemini gives a
+with the album inside. Mention in one line that pasting the image and prompt into an image model gives a
 realistic render, and that the result can be pasted back into the album.
 
 Then reply in the user's language, leading with the result:

@@ -205,7 +205,7 @@ fridge 0.7×0.7; toilet 0.38×0.65; vanity 0.8×0.5; shower 0.9×0.9; bath 1.7×
 - All 11 string keys should be present; a missing one leaves items of that key at the default grey.
 - `desc`: one objective sentence on materials and colours only, shown on the card. No mood words and
   no "suits whom" line.
-- `render` (optional, English): style keywords used by the "Gemini prompt" button. Without it the
+- `render` (optional, English): style keywords used by the "render prompt" button. Without it the
   prompt falls back to `name` and `desc`.
 - The swatches on each card show floorMain, wall, kitchenFront, sofa, wood, accent: make those six
   distinct across alternatives so the cards read differently at a glance.
@@ -245,13 +245,15 @@ toggle is hidden.
 - Two buttons over the 3D view: "copy view" copies the canvas to the clipboard as PNG (room labels are
   not included). Where the browser blocks clipboard access, typically inside an embedded preview, it
   opens the image in a window for right-click "Copy image", with a download button; it never downloads
-  on its own, and "Gemini prompt" copies an English render
+  on its own, and "render prompt" copies an English render
   prompt built from the camera (room, area, ceiling, facing direction from `meta.north`), the selected
   alternative (`render`, palette hex values, floor pattern of the room) and the items in view. If the
   clipboard is blocked the prompt opens in a box for manual copy.
 - Render album (panel section): the user adds realistic renders by pasting (Ctrl/Cmd+V), dropping, or
   picking image files. Each is stored as a JPEG (max 1600 px) with the camera pose, view name and
-  alternative, so "go to this view" restores both. Albums persist in the browser's IndexedDB per
+  alternative, so "go to this view" restores both. Each render can be named in its lightbox; the name
+  shows under the thumbnail and is the default file name. Every download (render, album file, view image
+  fallback) first asks for a file name, prefilled. Albums persist in the browser's IndexedDB per
   apartment; "save file with album" downloads a copy of the page with them in
   `<script type="application/json" id="album-data">`. The build script leaves that block as `[]`.
 
