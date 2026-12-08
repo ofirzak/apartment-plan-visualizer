@@ -108,14 +108,14 @@
   #lb .name::placeholder{color:rgba(255,255,255,.6)}
   #saveAs{position:fixed;inset:0;background:rgba(20,18,16,.45);display:none;align-items:center;justify-content:center;z-index:40}
   #saveAs.on{display:flex}
-  #saveAs form{background:#fff;border-radius:14px;padding:16px;width:min(420px,92%);display:flex;flex-direction:column;gap:10px;box-shadow:0 10px 40px rgba(0,0,0,.25)}
+  #saveAs .frm{background:#fff;border-radius:14px;padding:16px;width:min(420px,92%);display:flex;flex-direction:column;gap:10px;box-shadow:0 10px 40px rgba(0,0,0,.25)}
   #saveAs label{font-size:13px;color:var(--mute)}
   #saveAs .f{display:flex;align-items:center;gap:6px;direction:ltr}
   #saveAs input{flex:1;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:inherit;font-size:14px;direction:auto}
   #saveAs .ext{font-size:13px;color:var(--mute)}
   #saveAs .btns{display:flex;gap:8px;justify-content:flex-end}
   #saveAs button{border:1px solid var(--ink);background:#fff;color:var(--ink);border-radius:8px;padding:6px 14px;cursor:pointer;font-family:inherit}
-  #saveAs button[type=submit]{background:var(--ink);color:#fff}
+  #saveAs button.pri{background:var(--ink);color:#fff}
   #albumDrop.over{outline:2px dashed var(--acc);outline-offset:4px;border-radius:10px}
   #lb{position:fixed;inset:0;background:rgba(20,18,16,.82);display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:20px;z-index:30}
   #lb.on{display:flex}
@@ -148,8 +148,8 @@
 <div id="lb"><img id="lbImg" alt=""><input class="name" id="lbName" maxlength="80"><div class="cap" id="lbCap"></div><div class="btns">
   <button id="lbGo" class="pri"></button><button id="lbCopy"></button><button id="lbDl"></button><button id="lbDel" class="del"></button><button id="lbClose"></button>
 </div></div>
-<div id="saveAs"><form id="saForm"><label id="saLabel" for="saInput"></label><div class="f"><input id="saInput" maxlength="120" required><span class="ext" id="saExt"></span></div>
-  <div class="btns"><button type="button" id="saCancel"></button><button type="submit" id="saOk"></button></div></form></div>
+<div id="saveAs"><div class="frm" role="dialog" aria-modal="true"><label id="saLabel" for="saInput"></label><div class="f"><input id="saInput" maxlength="120"><span class="ext" id="saExt"></span></div>
+  <div class="btns"><button type="button" id="saCancel"></button><button type="button" id="saOk" class="pri"></button></div></div></div>
 <div id="app">
   <div id="stage">
     <div id="labels"></div>
@@ -550,18 +550,39 @@ function saveAs(blob, defaultName, ext) {
     $('saLabel').textContent = SA.label; $('saOk').textContent = SA.ok; $('saCancel').textContent = SA.cancel;
     $('saExt').textContent = '.' + ext; $('saInput').value = cleanName(defaultName) || 'apartment';
     $('saveAs').classList.add('on'); setTimeout(() => { $('saInput').focus(); $('saInput').select(); }, 30);
-    const done = ok => { $('saveAs').classList.remove('on'); $('saForm').onsubmit = $('saCancel').onclick = null;
+    // plain buttons, not a <form>: sandboxed previews block form submission
+    const done = ok => { $('saveAs').classList.remove('on'); $('saOk').onclick = $('saCancel').onclick = $('saInput').onkeydown = null;
       if (ok) download(blob, (cleanName($('saInput').value) || 'apartment') + '.' + ext); resolve(ok); };
-    $('saForm').onsubmit = e => { e.preventDefault(); done(true); };
+    $('saOk').onclick = () => done(true);
     $('saCancel').onclick = () => done(false);
+    $('saInput').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); done(true); } };
     $('saveAs').onkeydown = e => { if (e.key === 'Escape') { e.stopPropagation(); done(false); } };
   });
 }
-function download(blob, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
+let framed = true; try { framed = window.self !== window.top; } catch (e) {}
+function download(blob, name) {
+  const url = URL.createObjectURL(blob), a = document.createElement('a');
+  a.href = url; a.download = name; a.style.display = 'none'; document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+  // inside an embedded preview the browser may block downloads silently: say so, and for images
+  // offer the picture itself for right-click "Save image as"
+  if (framed) {
+    const en = document.documentElement.lang === 'en';
+    if (blob.type.startsWith('image/')) {
+      $('ibMsg').textContent = en ? 'If nothing downloaded, this preview blocks downloads: right-click the image and choose "Save image as" (phone: long-press).'
+                                  : 'אם הקובץ לא ירד, התצוגה המקדימה חוסמת הורדות: לחיצה ימנית על התמונה ← "שמירת תמונה בשם" (בטלפון: לחיצה ארוכה).';
+      $('ibImg').src = URL.createObjectURL(blob); $('imgBox').classList.add('on');
+    } else {
+      toast(en ? 'If nothing downloaded, this preview blocks downloads. Open the file directly in your browser and save again.'
+               : 'אם הקובץ לא ירד, התצוגה המקדימה חוסמת הורדות. פותחים את הקובץ ישירות בדפדפן ושומרים שוב.');
+    }
+  }
+}
 // Copy the view to the clipboard. Order: async Clipboard API (promise form, needed by Safari),
 // then the same with a resolved blob, then a window where the user copies the image by hand
 // (right-click > Copy image). Never downloads on its own.
 let lastShot = null;
+const IB_COPY = $('ibMsg').textContent;   // the copy-fallback message (download fallback reuses the box)
 async function writeImage(p) {
   if (!navigator.clipboard?.write || typeof ClipboardItem === 'undefined') throw new Error('no async clipboard');
   try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': p })]); }
@@ -571,7 +592,7 @@ $('bCopyImg').onclick = async () => {
   const p = snapshotBlob();   // started synchronously inside the click
   try { await writeImage(p); toast(T.imgOk); return; } catch (e) { console.warn('clipboard image write failed:', e); }
   const blob = await p; if (lastShot) URL.revokeObjectURL(lastShot); lastShot = URL.createObjectURL(blob);
-  $('ibImg').src = lastShot; $('imgBox').classList.add('on'); toast(T.imgManual);
+  $('ibMsg').textContent = IB_COPY; $('ibImg').src = lastShot; $('imgBox').classList.add('on'); toast(T.imgManual);
 };
 $('ibClose').onclick = () => $('imgBox').classList.remove('on');
 $('ibDl').onclick = async () => { saveAs(await snapshotBlob(), `${D.meta?.title || 'apartment'} ${curViewName || ''}`, 'png'); };
@@ -736,7 +757,7 @@ for (const el of [$('albumDrop'), stage]) {
 $('bAlbumSave').onclick = () => {
   const json = JSON.stringify(album).replace(/</g, '\\u003c');
   const html = window.__pristine.replace(/(<script type="application\/json" id="album-data">)[\s\S]*?(<\/script>)/, (m, a, b) => a + json + b);
-  saveAs(new Blob([html], { type: 'text/html' }), `${D.meta?.title || 'apartment'} album`, 'html').then(ok => ok && toast(A.saved));
+  saveAs(new Blob([html], { type: 'text/html' }), `${D.meta?.title || 'apartment'} album`, 'html').then(ok => ok && !framed && toast(A.saved));
 };
 let lbIdx = -1;
 function openLb(i) {
