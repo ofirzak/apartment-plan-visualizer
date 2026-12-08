@@ -61,3 +61,7 @@ The cases in `evals/` follow the layout `claude plugin eval` reads:
 ```bash
 claude plugin eval . --allow-tools Write,Edit,Bash --scaffold
 ```
+
+## License
+
+MIT, see [LICENSE](LICENSE).
