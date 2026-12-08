@@ -38,6 +38,9 @@ examples/                a sample viewer and its model JSON
 
 ## Install
 
+**Download:** [`dist/apartment-plan-visualizer.zip`](dist/apartment-plan-visualizer.zip) (the skill plus this README and
+the examples, one folder). Upload it where your tool manages skills, or unzip it into your skills directory.
+
 Copy the folder (or the parts listed under Layout, without `evals/` and `examples/`) into your agent's
 skills directory, or zip it and upload it where your tool manages skills. Claude uses it as is; other
 tools that support the Agent Skills standard should load it too, but it has only been tested with Claude.
