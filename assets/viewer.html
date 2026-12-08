@@ -38,6 +38,10 @@
   alternatives[].render?: English style keywords for the render prompt (materials, mood, light).
   summary:     { assumptions:[...], observations:[...] }
   planImage?:  { src (data URL), x, z (plan position of image top-left), width, depth (m) }  optional overlay
+
+  ALBUM: renders the user adds (paste / drop / pick a file) are kept in IndexedDB on this device, and
+  "save file with album" writes a copy of this HTML with them inside <script id="album-data">.
+  Leave album-data as [] when building a new apartment.
 -->
 <style>
   :root{--bg:#f5f3ef;--ink:#1f1d1a;--mute:#6f6a63;--line:#e2ddd5;--card:#fff;--acc:#2f5d50}
@@ -93,6 +97,21 @@
   #imgBox .btns{display:flex;gap:6px}
   #imgBox button{border:1px solid var(--ink);background:#fff;color:var(--ink);border-radius:8px;padding:6px 12px;cursor:pointer;font-family:inherit}
   #imgBox button.pri{background:var(--ink);color:#fff}
+  .albumBar{display:flex;gap:6px;flex-wrap:wrap}
+  .albumBar button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 11px;font-size:12px;cursor:pointer;font-family:inherit;color:var(--ink)}
+  .albumBar button:hover{border-color:var(--ink)}
+  #albumGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+  #albumGrid button{padding:0;border:1px solid var(--line);border-radius:8px;overflow:hidden;cursor:pointer;aspect-ratio:4/3;background:#eee}
+  #albumGrid img{width:100%;height:100%;object-fit:cover;display:block}
+  #albumDrop.over{outline:2px dashed var(--acc);outline-offset:4px;border-radius:10px}
+  #lb{position:fixed;inset:0;background:rgba(20,18,16,.82);display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:20px;z-index:30}
+  #lb.on{display:flex}
+  #lb img{max-width:100%;max-height:calc(100% - 110px);border-radius:10px;box-shadow:0 10px 40px rgba(0,0,0,.4)}
+  #lb .cap{color:#fff;font-size:13px;text-align:center}
+  #lb .btns{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+  #lb button{border:1px solid rgba(255,255,255,.5);background:rgba(255,255,255,.12);color:#fff;border-radius:8px;padding:7px 12px;cursor:pointer;font-family:inherit;font-size:13px}
+  #lb button.pri{background:#fff;color:var(--ink)}
+  #lb button.del.armed{background:#b3261e;border-color:#b3261e}
   #promptBox button{border:1px solid var(--ink);background:var(--ink);color:#fff;border-radius:8px;padding:6px 12px;cursor:pointer;font-family:inherit}
   @media (max-width:760px){
     #app{flex-direction:column}
@@ -113,6 +132,9 @@
 </script>
 </head>
 <body>
+<div id="lb"><img id="lbImg" alt=""><div class="cap" id="lbCap"></div><div class="btns">
+  <button id="lbGo" class="pri"></button><button id="lbCopy"></button><button id="lbDl"></button><button id="lbDel" class="del"></button><button id="lbClose"></button>
+</div></div>
 <div id="app">
   <div id="stage">
     <div id="labels"></div>
@@ -135,6 +157,13 @@
     <div class="note" id="viewNote"></div>
     <h2>חלופות עיצוב</h2>
     <div id="alts"></div>
+    <div id="albumDrop">
+      <h2 id="albumTitle"></h2>
+      <div class="albumBar"><button id="bAlbumAdd"></button><button id="bAlbumSave"></button></div>
+      <input type="file" id="albumFile" accept="image/*" multiple hidden>
+      <div class="note" id="albumHint"></div>
+      <div id="albumGrid"></div>
+    </div>
     <h2>שכבות</h2>
     <div class="toggles">
       <label><input type="checkbox" id="tFurn" checked> ריהוט</label>
@@ -152,6 +181,7 @@
 </div>
 
 <script type="application/json" id="model-data">__MODEL_DATA__</script>
+<script type="application/json" id="album-data">[]</script>
 
 <script type="module">
 import * as THREE from 'three';
@@ -435,7 +465,9 @@ function goTo(pos, target, ms = 900) {
 }
 const overview = () => { const a = stage.clientWidth / Math.max(1, stage.clientHeight), f = a < 1.2 ? Math.min(2.2, 1.2 / a) : 1;
   return { name: 'מבט על', pos: [C.x + span * 0.35 * f, span * 1.05 * f, C.z + span * 0.85 * f], target: [C.x, 0, C.z], note: 'כל הדירה מלמעלה. גררו לסיבוב.' }; };
+let curViewName = '';
 function setView(v, el) {
+  curViewName = v.name || '';
   const eye = v.pos[1] < 2.2;
   camera.fov = eye ? 68 : 45; camera.updateProjectionMatrix();
   controls.minDistance = eye ? 0.05 : 2; controls.rotateSpeed = eye ? 0.4 : 1;  // eye level: drag to look around
@@ -591,6 +623,110 @@ function buildPrompt() {
 }
 window.__buildPrompt = buildPrompt;
 
+/* ---------- album of realistic renders ---------- */
+const EN = document.documentElement.lang === 'en';
+const A = EN ? {
+  title: n => `Render album${n ? ` (${n})` : ''}`, add: '+ Add render', save: 'Save file with album',
+  hint: 'Copy an image in Gemini and paste it here (Ctrl/Cmd+V), drag it in, or use "Add render". It is saved with the current view and style.',
+  empty: 'No renders yet.', added: 'Render added to the album.', saved: 'A copy of the file with the album was downloaded. Use it from now on.',
+  stored: 'Saved in this browser. To keep it in the file, use "Save file with album".', noStore: 'Could not save in this browser; use "Save file with album" before closing.',
+  go: 'Go to this view', copy: 'Copy', dl: 'Download', del: 'Delete', delSure: 'Delete? Click again', close: 'Close', copied: 'Image copied.',
+  free: 'Free view', notImg: 'That is not an image.' } : {
+  title: n => `אלבום הדמיות${n ? ` (${n})` : ''}`, add: '+ הוספת הדמיה', save: 'שמירת קובץ עם האלבום',
+  hint: 'מעתיקים תמונה ב-Gemini ומדביקים כאן (Ctrl/Cmd+V), גוררים לכאן, או "הוספת הדמיה". התמונה נשמרת עם המבט והסגנון הנוכחיים.',
+  empty: 'עדיין אין הדמיות.', added: 'ההדמיה נוספה לאלבום.', saved: 'ירד עותק של הקובץ עם האלבום. מעכשיו עובדים איתו.',
+  stored: 'נשמר בדפדפן הזה. כדי שיישמר בקובץ: "שמירת קובץ עם האלבום".', noStore: 'לא ניתן לשמור בדפדפן; לשמור קובץ עם האלבום לפני סגירה.',
+  go: 'מעבר למבט הזה', copy: 'העתקה', dl: 'הורדה', del: 'מחיקה', delSure: 'למחוק? לחיצה נוספת', close: 'סגירה', copied: 'התמונה הועתקה.',
+  free: 'מבט חופשי', notImg: 'זה לא קובץ תמונה.' };
+$('bAlbumAdd').textContent = A.add; $('bAlbumSave').textContent = A.save; $('albumHint').textContent = A.hint;
+$('lbGo').textContent = A.go; $('lbCopy').textContent = A.copy; $('lbDl').textContent = A.dl; $('lbDel').textContent = A.del; $('lbClose').textContent = A.close;
+
+let album = [], deleted = new Set();
+const ALBUM_KEY = 'album:' + (D.meta?.title || '') + ':' + D.walls.length + ':' + D.rooms.length + ':' + D.openings.length;
+try { album = JSON.parse($('album-data').textContent) || []; } catch (e) { album = []; }
+function idb(mode, fn) {
+  return new Promise((res, rej) => {
+    let rq; try { rq = indexedDB.open('apartment-plan-visualizer', 1); } catch (e) { return rej(e); }
+    rq.onupgradeneeded = () => rq.result.createObjectStore('albums');
+    rq.onerror = () => rej(rq.error);
+    rq.onsuccess = () => { const tx = rq.result.transaction('albums', mode), st = tx.objectStore('albums'); const r = fn(st);
+      tx.oncomplete = () => res(r && r.result); tx.onerror = () => rej(tx.error); };
+  });
+}
+const storeAlbum = () => idb('readwrite', st => st.put({ items: album, deleted: [...deleted] }, ALBUM_KEY));
+idb('readonly', st => st.get(ALBUM_KEY)).then(rec => {
+  if (!rec) return; deleted = new Set(rec.deleted || []);
+  const have = new Set(album.map(a => a.id));
+  for (const it of rec.items || []) if (!have.has(it.id)) album.push(it);
+  album = album.filter(a => !deleted.has(a.id)).sort((a, b) => a.date.localeCompare(b.date));
+  renderAlbum();
+}).catch(() => {});
+
+function renderAlbum() {
+  $('albumTitle').textContent = A.title(album.length);
+  const g = $('albumGrid'); g.innerHTML = '';
+  if (!album.length) { g.innerHTML = `<div class="note" style="grid-column:1/-1">${A.empty}</div>`; return; }
+  album.forEach((it, i) => { const b = document.createElement('button'); b.title = `${it.view || A.free} · ${it.altName || ''}`;
+    const im = new Image(); im.src = it.src; im.alt = b.title; b.append(im); b.onclick = () => openLb(i); g.append(b); });
+}
+async function toJpeg(blob) {
+  const bm = await createImageBitmap(blob), k = Math.min(1, 1600 / Math.max(bm.width, bm.height));
+  const c = document.createElement('canvas'); c.width = Math.round(bm.width * k); c.height = Math.round(bm.height * k);
+  c.getContext('2d').drawImage(bm, 0, 0, c.width, c.height); return c.toDataURL('image/jpeg', 0.86);
+}
+async function addRenders(files) {
+  const imgs = [...files].filter(f => f && f.type && f.type.startsWith('image/'));
+  if (!imgs.length) { toast(A.notImg); return; }
+  for (const f of imgs) {
+    album.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), src: await toJpeg(f),
+      view: curViewName, alt: altIdx, altName: D.alternatives[altIdx]?.name || '', date: new Date().toISOString(),
+      pos: camera.position.toArray().map(v => +v.toFixed(3)), target: controls.target.toArray().map(v => +v.toFixed(3)) });
+  }
+  renderAlbum();
+  try { await storeAlbum(); toast(`${A.added} ${A.stored}`); } catch (e) { toast(A.noStore); }
+}
+$('bAlbumAdd').onclick = () => $('albumFile').click();
+$('albumFile').onchange = e => { addRenders(e.target.files); e.target.value = ''; };
+document.addEventListener('paste', e => {
+  if (e.target.closest && e.target.closest('textarea, input')) return;
+  const files = [...(e.clipboardData?.items || [])].filter(i => i.type.startsWith('image/')).map(i => i.getAsFile());
+  if (files.length) { e.preventDefault(); addRenders(files); }
+});
+for (const el of [$('albumDrop'), stage]) {
+  el.addEventListener('dragover', e => { if ([...e.dataTransfer.types].includes('Files')) { e.preventDefault(); $('albumDrop').classList.add('over'); } });
+  el.addEventListener('dragleave', () => $('albumDrop').classList.remove('over'));
+  el.addEventListener('drop', e => { e.preventDefault(); $('albumDrop').classList.remove('over'); addRenders(e.dataTransfer.files); });
+}
+$('bAlbumSave').onclick = () => {
+  const json = JSON.stringify(album).replace(/</g, '\\u003c');
+  const html = window.__pristine.replace(/(<script type="application\/json" id="album-data">)[\s\S]*?(<\/script>)/, (m, a, b) => a + json + b);
+  download(new Blob([html], { type: 'text/html' }), (D.meta?.title || 'apartment').replace(/[^\p{L}\p{N} _-]/gu, '').trim() + ' album.html');
+  toast(A.saved);
+};
+let lbIdx = -1;
+function openLb(i) {
+  lbIdx = i; const it = album[i]; $('lbImg').src = it.src;
+  $('lbCap').textContent = `${it.view || A.free} · ${it.altName || ''} · ${new Date(it.date).toLocaleDateString(EN ? 'en-GB' : 'he-IL')}`;
+  $('lbDel').classList.remove('armed'); $('lbDel').textContent = A.del; $('lb').classList.add('on');
+}
+const closeLb = () => $('lb').classList.remove('on');
+$('lbClose').onclick = closeLb;
+$('lb').onclick = e => { if (e.target.id === 'lb') closeLb(); };
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLb(); });
+$('lbGo').onclick = () => { const it = album[lbIdx]; closeLb();
+  if (D.alternatives[it.alt]) applyAlt(it.alt);
+  const chip = [...document.querySelectorAll('#views .chip')].find(c => c.textContent === it.view) || null;
+  setView({ name: it.view, pos: it.pos, target: it.target, note: '' }, chip); };
+$('lbCopy').onclick = async () => { try { const b = await (await fetch(album[lbIdx].src)).blob();
+  const png = await new Promise(r => { const im = new Image(); im.onload = () => { const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; c.getContext('2d').drawImage(im, 0, 0); c.toBlob(r, 'image/png'); }; im.src = URL.createObjectURL(b); });
+  await navigator.clipboard.write([new ClipboardItem({ 'image/png': png })]); toast(A.copied); } catch (e) { toast(T.imgManual); } };
+$('lbDl').onclick = async () => { const it = album[lbIdx]; download(await (await fetch(it.src)).blob(), `${it.view || 'render'} ${it.altName || ''}.jpg`.trim()); };
+$('lbDel').onclick = async () => {
+  const b = $('lbDel'); if (!b.classList.contains('armed')) { b.classList.add('armed'); b.textContent = A.delSure; return; }
+  deleted.add(album[lbIdx].id); album.splice(lbIdx, 1); closeLb(); renderAlbum(); try { await storeAlbum(); } catch (e) {}
+};
+renderAlbum();
+
 /* ---------- loop ---------- */
 function resize() { const w = stage.clientWidth, h = stage.clientHeight; renderer.setSize(w, h, false); labelR.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix(); }
 new ResizeObserver(resize).observe(stage);
@@ -606,5 +742,7 @@ renderer.setAnimationLoop(now => {
 });
 window.__viewer = { setView, applyAlt, views: allViews, camera, controls };
 </script>
+<script>/* runs before the module above: keeps the untouched page so "save with album" can rewrite it */
+window.__pristine = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;</script>
 </body>
 </html>

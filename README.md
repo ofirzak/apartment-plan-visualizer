@@ -16,6 +16,8 @@ new-build apartments can get a feel for how the apartment will look and live.
 - For several apartments: one viewer each plus a comparison table
 - Two buttons in the viewer: copy the current view as an image, and copy a render prompt for Gemini
   (paste both into Gemini for a realistic render of that view)
+- A render album: paste or drop the Gemini results back into the viewer; each one remembers its view and
+  style, and "save file with album" downloads a copy of the HTML with the album inside
 
 It is an illustration from the plan, not a measurement and not a professional opinion.
 

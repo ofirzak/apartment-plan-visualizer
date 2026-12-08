@@ -119,7 +119,10 @@ Deliver the HTML file (as a published page if your environment supports that, ot
 The viewer loads three.js from a CDN, so it needs internet to open. It has two buttons over the 3D
 view: "copy view" (the current view as an image) and "Gemini prompt" (an English prompt built from the
 current view, the selected alternative's `render` keywords and palette, and the furniture in view).
-Mention in one line that pasting both into Gemini gives a realistic render of that view.
+The panel also has a render album: the user pastes or drops the Gemini result back into the viewer,
+it is kept with the view and style it came from, and "save file with album" downloads a copy of the HTML
+with the album inside. Mention in one line that pasting the image and prompt into Gemini gives a
+realistic render, and that the result can be pasted back into the album.
 
 Then reply in the user's language, leading with the result:
 

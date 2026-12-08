@@ -249,6 +249,11 @@ toggle is hidden.
   prompt built from the camera (room, area, ceiling, facing direction from `meta.north`), the selected
   alternative (`render`, palette hex values, floor pattern of the room) and the items in view. If the
   clipboard is blocked the prompt opens in a box for manual copy.
+- Render album (panel section): the user adds realistic renders by pasting (Ctrl/Cmd+V), dropping, or
+  picking image files. Each is stored as a JPEG (max 1600 px) with the camera pose, view name and
+  alternative, so "go to this view" restores both. Albums persist in the browser's IndexedDB per
+  apartment; "save file with album" downloads a copy of the page with them in
+  `<script type="application/json" id="album-data">`. The build script leaves that block as `[]`.
 
 ## 14. Minimal complete example
 A 1-room studio with a balcony, enough to see every section once:
